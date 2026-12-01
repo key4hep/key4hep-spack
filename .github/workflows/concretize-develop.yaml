@@ -1,0 +1,76 @@
+# Concretize with the develop branches of Spack and spack-packages. This gives
+# early warning of changes in Spack and spack-packages that will break the
+# recipes. key4hep-base is concretized with .cherry-pick applied, to check that
+# the next update of .latest-commit and .latest-packages-commit will work. The
+# EIC packages are concretized without it, which is how eic-spack uses
+# key4hep-spack
+name: Concretize with Spack develop
+
+on:
+  schedule:
+    - cron: '0 4 * * 1'
+  pull_request:
+    paths:
+      - .github/workflows/concretize-develop.yaml
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  key4hep-base:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 #v7
+        with:
+          path: key4hep-spack
+      - uses: spack/setup-spack@16b756799ede8b28951287f89bcd3fdb32ec1ca3 #v3.0.0
+        with:
+          spack_ref: develop
+          packages_ref: develop
+          buildcache: false
+      - name: Apply .cherry-pick
+        run: |
+          git config --global user.name "github-actions"
+          git config --global user.email "github-actions@github.com"
+          cd spack-packages
+          source ../key4hep-spack/.cherry-pick
+      - name: Concretize
+        run: |
+          spack repo add key4hep-spack
+          spack -e key4hep-spack/environments/key4hep-base concretize
+          spack -e key4hep-spack/environments/key4hep-base find -c
+
+  eic:
+    runs-on: ubuntu-latest
+    env:
+      SPACK_USER_CONFIG_PATH: ${{ github.workspace }}/eic-spack/config/ci
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 #v7
+        with:
+          path: key4hep-spack
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 #v7
+        with:
+          repository: eic/eic-spack
+          path: eic-spack
+      - uses: spack/setup-spack@16b756799ede8b28951287f89bcd3fdb32ec1ca3 #v3.0.0
+        with:
+          spack_ref: develop
+          packages_ref: develop
+          buildcache: false
+      - name: Concretize the EIC packages that use key4hep-spack
+        run: |
+          # setup-spack disables the user scope, which has the eic-spack configuration
+          unset SPACK_DISABLE_LOCAL_CONFIG
+          spack repo add key4hep-spack
+          spack repo add eic-spack/spack_repo/eic
+          spack compiler find
+          # k4fwcore and k4actstracking in eic-spack derive from the ones in key4hep-spack
+          status=0
+          for pkg in eic.k4fwcore eic.k4actstracking juggler; do
+            echo "::group::${pkg}"
+            spack spec -I "${pkg}" || { echo "::error::Failed to concretize ${pkg}"; status=1; }
+            echo "::endgroup::"
+          done
+          exit ${status}
