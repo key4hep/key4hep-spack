@@ -18,6 +18,10 @@ class Marlintrkprocessors(CMakePackage, Ilcsoftpackage):
 
     version("master", branch="master")
     version(
+        "2.13",
+        sha256="c718f26b463c83ade7d048c2959588f291b1e73c36e72fdb4daf12542fea5dbe",
+    )
+    version(
         "2.12.11",
         sha256="ad5b0e36740629db144754aae8467202c691bc4dd39ea14c6f33edb796f53406",
     )
