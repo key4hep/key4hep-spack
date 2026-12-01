@@ -19,6 +19,10 @@ class K4geo(CMakePackage):
 
     version("main", branch="main")
     version(
+        "00-27",
+        sha256="6fe4d6dd5e938bcb9783cff424b21a0efb6262dbbef1340412eb044c6c2efbca",
+    )
+    version(
         "00-26",
         sha256="dfc2e4a28ac0796016c2e14f3f4bef225ca26f337e5d0069f35b27f8beebb608",
     )
