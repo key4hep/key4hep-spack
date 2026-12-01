@@ -18,6 +18,10 @@ class Ddkaltest(CMakePackage, Ilcsoftpackage):
 
     version("master", branch="master")
     version(
+        "1.7.3",
+        sha256="007c2191d687bb92f57881b68339da786ee3989253eb438051e469a9dc17f617",
+    )
+    version(
         "1.7.2",
         sha256="267fbc688d9444b99dae6616e68a3ae4ec89ba79a5503b3b4a646945e7e7ff8a",
     )
