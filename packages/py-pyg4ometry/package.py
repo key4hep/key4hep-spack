@@ -37,7 +37,6 @@ class PyPyg4ometry(PythonPackage):
     depends_on("py-fixtures")
     depends_on("py-pbr")
     depends_on("py-traceback2")
-    depends_on("py-unittest2")
     depends_on("py-mpmath")
     depends_on("py-wheel")
     depends_on("py-setuptools")
@@ -52,5 +51,4 @@ class PyPyg4ometry(PythonPackage):
     depends_on("py-pyparsing")
     depends_on("py-pexpect")
     depends_on("py-linecache2")
-    depends_on("py-argparse")
     depends_on("py-smmap")

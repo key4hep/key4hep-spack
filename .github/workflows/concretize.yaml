@@ -1,6 +1,7 @@
+# Concretize the packages changed in a pull request and the key4hep-base and
+# key4hep-dev-external environments, using the Spack and spack-packages commits
+# in .latest-commit and .latest-packages-commit with .cherry-pick applied
 name: Concretize
-description: |
-  This workflow concretizes the spack environment that was used for the last nightly or release build
 
 on:
   push:
@@ -11,69 +12,73 @@ on:
   workflow_dispatch:
 
 jobs:
-  concretize:
+  concretize-changed-packages:
+    if: github.event_name == 'pull_request'
     concurrency:
-      group: ${{ github.workflow }}-${{ github.ref }}-${{ matrix.image }}-${{ matrix.build_type }}
+      group: ${{ github.workflow }}-${{ github.ref }}-changed-${{ matrix.image }}
       cancel-in-progress: true
     strategy:
+      fail-fast: false
       matrix:
-        image: [alma9, ubuntu24]
-        build_type: [release, nightly]
+        image: [alma9, ubuntu26]
     runs-on: ubuntu-latest
     container:
-      image: ghcr.io/key4hep/key4hep-images/${{ matrix.image }}-cvmfs
-      options: --privileged
+      image: ghcr.io/key4hep/key4hep-images/${{ matrix.image }}
     defaults:
       run:
         shell: bash
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 #v7
-      - name: Set up cvmfs
-        run: /mount.sh
-      - name: Setup environment and concretize
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          KEY4HEP_SPACK_ROOT: ${{ github.workspace }}
+        with:
+          fetch-depth: 0
+      - name: Find the changed packages
+        id: changed
         run: |
-            cd /
-            git clone https://github.com/spack/spack -q
-            cd spack
-            git checkout $(cat ${KEY4HEP_SPACK_ROOT}/.latest-commit)
-            cd ..
-            source spack/share/spack/setup-env.sh
-            git clone https://github.com/spack/spack-packages -q
-            cd spack-packages
-            git checkout $(cat ${KEY4HEP_SPACK_ROOT}/.latest-packages-commit)
-            cd ..
+          git config --global --add safe.directory "${GITHUB_WORKSPACE}"
+          packages=$(git diff --name-only ${{ github.event.pull_request.base.sha }}...${{ github.event.pull_request.head.sha }} -- packages/ \
+            | cut -d/ -f2 | sort -u | while read -r pkg; do
+                [ -f "packages/${pkg}/package.py" ] && echo "${pkg}"
+              done | tr '\n' ' ')
+          echo "Changed packages: ${packages}"
+          echo "packages=${packages}" >> "${GITHUB_OUTPUT}"
+      - name: Set up Spack
+        if: steps.changed.outputs.packages != ''
+        run: .github/scripts/setup-spack.sh
+      - name: Concretize the changed packages
+        if: steps.changed.outputs.packages != ''
+        run: |
+          status=0
+          for pkg in ${{ steps.changed.outputs.packages }}; do
+            echo "::group::${pkg}"
+            spack -e environments/key4hep-base spec -I "${pkg}" || { echo "::error::Failed to concretize ${pkg}"; status=1; }
+            echo "::endgroup::"
+          done
+          exit ${status}
 
-            spack repo set --destination /spack-packages builtin
-            spack repo add ${KEY4HEP_SPACK_ROOT}
-
-            cd spack-packages
-            source ${KEY4HEP_SPACK_ROOT}/.cherry-pick
-            cd ..
-
-            if [ "${{ matrix.build_type }}" = "release" ]; then
-                env=key4hep-release-opt
-            elif [ "${{ matrix.build_type }}" = "nightly" ]; then
-                env=key4hep-nightly-opt
-                python3 ${KEY4HEP_SPACK_ROOT}/scripts/fetch_nightly_versions.py --path ${KEY4HEP_SPACK_ROOT}/environments/key4hep-common/packages.yaml --extra-path ${KEY4HEP_SPACK_ROOT}/environments/key4hep-common-opt/packages.yaml --skip-connection-errors ""
-            else
-                echo "Unknown build type"
-                exit 1
-            fi
-            cd ${KEY4HEP_SPACK_ROOT}/environments/${env}
-
-            echo "========="
-            echo "spack.yaml"
-            cat spack.yaml
-            echo "========="
-            echo "packages.yaml"
-            cat packages.yaml
-            echo "========="
-            echo "key4hep-common/packages.yaml"
-            cat ${KEY4HEP_SPACK_ROOT}/environments/key4hep-common/packages.yaml
-            echo "========="
-
-            spack env activate .
-            spack concretize
+  concretize-environment:
+    concurrency:
+      group: ${{ github.workflow }}-${{ github.ref }}-${{ matrix.image }}-${{ matrix.environment }}
+      cancel-in-progress: true
+    strategy:
+      fail-fast: false
+      matrix:
+        image: [alma9, ubuntu26]
+        environment: [key4hep-base, key4hep-dev-external]
+        # key4hep-dev-external is for the Ubuntu image in Docker/ubuntu24
+        exclude:
+          - image: alma9
+            environment: key4hep-dev-external
+    runs-on: ubuntu-latest
+    container:
+      image: ghcr.io/key4hep/key4hep-images/${{ matrix.image }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 #v7
+      - name: Set up Spack
+        run: .github/scripts/setup-spack.sh
+      - name: Concretize
+        run: |
+          spack -e environments/${{ matrix.environment }} concretize
+          spack -e environments/${{ matrix.environment }} find -c

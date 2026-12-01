@@ -25,10 +25,6 @@ class GuineaPig(CMakePackage):
         sha256="cbeafb33141762803e4b11eef3d2259d511e010a0e8df09c3e05767734998572",
         preferred=True,
     )
-    version(
-        "1.2.2rc",
-        "fec0d1b6aa72523eec4e7c71bca2c1ff",
-    )
 
     variant("fftw2", default=False, description="Enable Fast Fourier Transform support")
     variant("fftw3", default=True, description="Enable Fast Fourier Transfrom support")

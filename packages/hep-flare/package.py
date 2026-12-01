@@ -51,4 +51,4 @@ class HepFlare(PythonPackage):
 
     depends_on("py-b2luigi@1.2.6:", type=("build", "run"))
     depends_on("py-pyyaml@6.0:", type=("build", "run"))
-    depends_on("py-pydantic1", type=("build", "run"))
+    depends_on("py-pydantic@1", type=("build", "run"))
