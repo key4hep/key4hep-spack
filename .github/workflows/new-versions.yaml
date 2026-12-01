@@ -1,0 +1,105 @@
+# Look for new tags of the packages with the key4hep tag and open a pull request
+# for each package with the new versions. The pull requests are opened by the
+# GitHub App with the client ID in the KEY4HEP_BOT_CLIENT_ID variable and the
+# private key in the KEY4HEP_BOT_PRIVATE_KEY secret, so that CI runs on them.
+# Without them GITHUB_TOKEN is used, and CI doesn't run on the pull requests
+name: New versions
+
+on:
+  schedule:
+    - cron: '0 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  find-new-versions:
+    runs-on: ubuntu-latest
+    outputs:
+      packages: ${{ steps.find.outputs.packages }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 #v7
+      - name: Read the Spack commits
+        id: pins
+        run: |
+          echo "spack=$(cat .latest-commit)" >> "${GITHUB_OUTPUT}"
+          echo "packages=$(cat .latest-packages-commit)" >> "${GITHUB_OUTPUT}"
+      - uses: spack/setup-spack@16b756799ede8b28951287f89bcd3fdb32ec1ca3 #v3.0.0
+        with:
+          spack_ref: ${{ steps.pins.outputs.spack }}
+          packages_ref: ${{ steps.pins.outputs.packages }}
+          buildcache: false
+      - name: Find new versions
+        id: find
+        run: |
+          spack repo add .
+          packages=$(spack python .github/scripts/new_versions.py)
+          echo "${packages}" | python3 -m json.tool
+          echo "packages=${packages}" >> "${GITHUB_OUTPUT}"
+
+  open-pull-request:
+    needs: find-new-versions
+    if: needs.find-new-versions.outputs.packages != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.find-new-versions.outputs.packages) }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 #v7
+      - name: Read the Spack commits
+        id: pins
+        run: |
+          echo "spack=$(cat .latest-commit)" >> "${GITHUB_OUTPUT}"
+          echo "packages=$(cat .latest-packages-commit)" >> "${GITHUB_OUTPUT}"
+      - uses: spack/setup-spack@16b756799ede8b28951287f89bcd3fdb32ec1ca3 #v3.0.0
+        with:
+          spack_ref: ${{ steps.pins.outputs.spack }}
+          packages_ref: ${{ steps.pins.outputs.packages }}
+          buildcache: false
+      # Same Python as in pre-commit.yml, black 23.3.0 doesn't work with newer versions
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 #v7.1.0
+        with:
+          python-version: '3.10'
+      - name: Add the new versions
+        run: |
+          spack repo add .
+          spack checksum --add-to-package --batch ${{ matrix.package }} ${{ matrix.versions }}
+          file=packages/${{ matrix.package }}/package.py
+          sed -i 's/[[:space:]]*# FIXME$//' "${file}"
+          pip install black==$(grep -A1 psf/black .pre-commit-config.yaml | grep -oP 'rev: \K.*')
+          black "${file}"
+          git diff
+      - name: Get a token for the GitHub App
+        id: app-token
+        if: vars.KEY4HEP_BOT_CLIENT_ID != ''
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc #v3.4.0
+        with:
+          client-id: ${{ vars.KEY4HEP_BOT_CLIENT_ID }}
+          private-key: ${{ secrets.KEY4HEP_BOT_PRIVATE_KEY }}
+      - name: Get the user of the GitHub App
+        id: bot
+        if: vars.KEY4HEP_BOT_CLIENT_ID != ''
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          APP_SLUG: ${{ steps.app-token.outputs.app-slug }}
+        run: |
+          id=$(gh api "/users/${APP_SLUG}%5Bbot%5D" --jq .id)
+          echo "user=${APP_SLUG}[bot] <${id}+${APP_SLUG}[bot]@users.noreply.github.com>" >> "${GITHUB_OUTPUT}"
+      - name: Open a pull request
+        uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 #v8.1.3
+        with:
+          token: ${{ steps.app-token.outputs.token || github.token }}
+          author: ${{ steps.bot.outputs.user || 'github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>' }}
+          committer: ${{ steps.bot.outputs.user || 'github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>' }}
+          branch: new-versions/${{ matrix.package }}
+          delete-branch: true
+          commit-message: ${{ matrix.title }}
+          title: ${{ matrix.title }}
+          body: |
+            BEGINRELEASENOTES
+             - ${{ matrix.title }}
+
+            ENDRELEASENOTES
