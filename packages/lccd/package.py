@@ -18,6 +18,9 @@ class Lccd(CMakePackage, Ilcsoftpackage):
 
     version("master", branch="master")
     version(
+        "1.6", sha256="486725408bd0bf93235ab937f939ba450f2127416673cbe0b44d324238946d03"
+    )
+    version(
         "1.5.3",
         sha256="7af2152a60b818eb930cb78f64714b1576f5af4346d173ca7a36885fbe0f1784",
     )
