@@ -34,7 +34,12 @@ class Ddml(CMakePackage, Key4hepPackage):
         sha256="17ccdd7673780bbe91d98fe6ad3d9c2ad21803ca71b75b740a6beb0f8ea39358",
     )
 
-    variant("inference", values=("onnxruntime", "torch", "both"), default="both")
+    variant(
+        "inference",
+        values=("onnxruntime", "torch", "both"),
+        default="both",
+        description="Inference backend",
+    )
 
     depends_on("py-onnxruntime", when="inference=onnxruntime")
     depends_on("py-onnxruntime", when="inference=both")

@@ -1,0 +1,39 @@
+# Audit the recipes with Spack and verify the checksums and commits of the
+# versions added in a pull request
+name: Audit
+
+on:
+  push:
+    branches:
+    - main
+  pull_request:
+  merge_group:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    container:
+      image: ghcr.io/key4hep/key4hep-images/ubuntu26
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 #v7
+        with:
+          fetch-depth: 0
+      - name: Set up Spack
+        run: .github/scripts/setup-spack.sh
+      - name: Audit packages
+        run: spack audit packages $(cd packages && ls */package.py | cut -d/ -f1)
+      - name: Audit HTTPS URLs
+        run: spack audit packages-https $(cd packages && ls */package.py | cut -d/ -f1)
+      - name: Verify added checksums
+        if: github.event_name == 'pull_request'
+        run: |
+          spack python .github/scripts/verify_checksums.py \
+            ${{ github.event.pull_request.base.sha }} ${{ github.event.pull_request.head.sha }}

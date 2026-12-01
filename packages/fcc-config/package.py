@@ -7,7 +7,7 @@ from spack.package import *
 
 
 class FccConfig(CMakePackage):
-    """"""
+    """Configuration files used in the FCC event processing chain"""
 
     homepage = "https://github.com/HEP-FCC/FCC-config"
     url = "https://github.com/HEP-FCC/FCC-config/archive/refs/tags/v0.1.0.tar.gz"
