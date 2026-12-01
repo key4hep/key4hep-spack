@@ -6,7 +6,9 @@ description: |
 on:
   push:
     branches-ignore:
+    # Merge queue branches and branches of the new versions workflow
     - gh-readonly-queue/**
+    - new-versions/**
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
