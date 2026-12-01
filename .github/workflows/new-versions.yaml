@@ -1,7 +1,8 @@
 # Look for new tags of the packages with the key4hep tag and open a pull request
-# for each package with the new versions. Pull requests opened with GITHUB_TOKEN
-# don't trigger other workflows; if the NEW_VERSIONS_TOKEN secret is set (a
-# token that can push branches and open pull requests) it is used instead
+# for each package with the new versions. The pull requests are opened by the
+# GitHub App with the client ID in the KEY4HEP_BOT_CLIENT_ID variable and the
+# private key in the KEY4HEP_BOT_PRIVATE_KEY secret, so that CI runs on them.
+# Without them GITHUB_TOKEN is used, and CI doesn't run on the pull requests
 name: New versions
 
 on:
@@ -71,10 +72,28 @@ jobs:
           pip install black==$(grep -A1 psf/black .pre-commit-config.yaml | grep -oP 'rev: \K.*')
           black "${file}"
           git diff
+      - name: Get a token for the GitHub App
+        id: app-token
+        if: vars.KEY4HEP_BOT_CLIENT_ID != ''
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc #v3.4.0
+        with:
+          client-id: ${{ vars.KEY4HEP_BOT_CLIENT_ID }}
+          private-key: ${{ secrets.KEY4HEP_BOT_PRIVATE_KEY }}
+      - name: Get the user of the GitHub App
+        id: bot
+        if: vars.KEY4HEP_BOT_CLIENT_ID != ''
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          APP_SLUG: ${{ steps.app-token.outputs.app-slug }}
+        run: |
+          id=$(gh api "/users/${APP_SLUG}%5Bbot%5D" --jq .id)
+          echo "user=${APP_SLUG}[bot] <${id}+${APP_SLUG}[bot]@users.noreply.github.com>" >> "${GITHUB_OUTPUT}"
       - name: Open a pull request
         uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 #v8.1.3
         with:
-          token: ${{ secrets.NEW_VERSIONS_TOKEN || github.token }}
+          token: ${{ steps.app-token.outputs.token || github.token }}
+          author: ${{ steps.bot.outputs.user || 'github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>' }}
+          committer: ${{ steps.bot.outputs.user || 'github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>' }}
           branch: new-versions/${{ matrix.package }}
           delete-branch: true
           commit-message: ${{ matrix.title }}
