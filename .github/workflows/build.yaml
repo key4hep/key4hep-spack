@@ -3,7 +3,10 @@ description: |
   Publish key4hep-dev-external stack docker image.
   This workflow relies on a spack cache.
 
-on: push
+on:
+  push:
+    branches-ignore:
+    - gh-readonly-queue/**
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
