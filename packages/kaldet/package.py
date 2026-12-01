@@ -18,6 +18,10 @@ class Kaldet(CMakePackage, Ilcsoftpackage):
 
     version("master", branch="master")
     version(
+        "1.15.1",
+        sha256="61ef92ce016004fe60205ba3c3e93b0e292db1bf167f6b3e74346d5f8bb7894d",
+    )
+    version(
         "1.15",
         sha256="699065c4882dbaaaa55518c4e46b2d718c5e7183f8f271e7278fb35fc992f037",
     )
