@@ -19,6 +19,18 @@ class Generalbrokenlines(CMakePackage):
 
     version("master", branch="master")
     version(
+        "4.1.0",
+        sha256="60c56a33ffbae3b3946b196dfdabd99669548ad2dce904c4af2d5bb877dd4bdc",
+    )
+    version(
+        "4.0.9",
+        sha256="ee95cc225f5e1cc177279931d49a69c32d35eb2896006621942d2960bb50c9dd",
+    )
+    version(
+        "4.0.8",
+        sha256="7243542f43d5950513c62e39c4a0e1a76fc94ae534a84748d808f3a277bbd43d",
+    )
+    version(
         "2.2.1",
         sha256="4200837687c8eb03f7ba719787a2af35691366da258a045f9bb372f8fc69e120",
     )
