@@ -18,6 +18,10 @@ class Marlinreco(CMakePackage, Ilcsoftpackage):
 
     version("master", branch="master")
     version(
+        "1.38.4",
+        sha256="9a212808f9ad0e0b105a619a1ea8787f17b4e861aa0ce3c11251296d775ccbec",
+    )
+    version(
         "1.38.3",
         sha256="73d4956b3f9c4048e1009cb1613fb7e33585f55abbee22589c31fc09a17b528b",
     )
