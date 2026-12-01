@@ -100,8 +100,4 @@ jobs:
           delete-branch: true
           commit-message: ${{ matrix.title }}
           title: ${{ matrix.title }}
-          body: |
-            BEGINRELEASENOTES
-             - ${{ matrix.title }}
-
-            ENDRELEASENOTES
+          body: ${{ matrix.title }}
