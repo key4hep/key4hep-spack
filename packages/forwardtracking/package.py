@@ -18,6 +18,10 @@ class Forwardtracking(CMakePackage, Ilcsoftpackage):
 
     version("master", branch="master")
     version(
+        "1.15",
+        sha256="b54d90c662e7879568ab938cb4d1eb49f5aab481e46768293f85f52f05a94978",
+    )
+    version(
         "1.14.2",
         sha256="daa9ea4d837cba4ef337c63b439b3c25c7ae324bfc7b6bda2634e61dfc42c35f",
     )
