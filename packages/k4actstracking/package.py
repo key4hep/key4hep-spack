@@ -15,6 +15,10 @@ class K4actstracking(CMakePackage, Key4hepPackage):
     version("main", branch="main")
 
     version(
+        "00-08",
+        sha256="21a3b5e195190d91538587b9561c7e56864c1e11c489f00bff8bbec1534fc0ec",
+    )
+    version(
         "00-07",
         sha256="c6fac94be6f9ed890c717f09b8a3de85ad49f4699e95650cd3dfeaf50f37c84e",
     )
