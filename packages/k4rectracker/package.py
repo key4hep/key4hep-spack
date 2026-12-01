@@ -11,6 +11,10 @@ class K4rectracker(CMakePackage, Key4hepPackage):
 
     version("main", branch="main")
     version(
+        "0.9.1",
+        sha256="93932a1371d2c4b417603a4ac61caa5af50a46b05b1021dad8a0c64239637811",
+    )
+    version(
         "0.9.0",
         sha256="9d2d9468613abc7e7c5e45b26f925c8efe445783a6a4dd6eac8cfb729c39bbbd",
     )
