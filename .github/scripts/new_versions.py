@@ -2,12 +2,12 @@
 
 Usage: spack python new_versions.py [package ...]
 
-By default all the packages with the key4hep tag are checked. Prints a JSON list
-with the package, the new versions and a description for each package with new
-versions. Versions are named like the existing ones in the recipe: 00-27 for
-k4geo or 1.38.3 for v01-38-03 in iLCSoft packages. Tags that are not only
-numbers (release candidates, pre-releases...), have a single number or look like
-a date are skipped, and only the newest MAX_VERSIONS are kept.
+By default all the packages in the k4 repository except the ones in EXCLUDED are
+checked. Prints a JSON list with the package, the new versions and a description
+for each package with new versions. Versions are named like the existing ones in
+the recipe: 00-27 for k4geo or 1.38.3 for v01-38-03 in iLCSoft packages. Tags
+that are not only numbers (release candidates, pre-releases...), have a single
+number or look like a date are skipped, and only the newest MAX_VERSIONS are kept.
 """
 
 import json
@@ -20,6 +20,14 @@ import spack.version
 
 TAG_REGEX = re.compile(r"^[^0-9]*([0-9]+(?:[.-][0-9]+)+)$")
 MAX_VERSIONS = 3
+EXCLUDED = {
+    "cluestering",
+    "hep-flare",
+    "larcontent",
+    "py-pybdsim",
+    "py-pyhepmc",
+    "py-pymadx",
+}
 
 
 def remote_tags(url):
@@ -67,11 +75,7 @@ def new_versions(cls):
 
 def main():
     repo = spack.repo.PATH.get_repo("k4")
-    names = sys.argv[1:] or sorted(
-        name
-        for name in repo.all_package_names()
-        if "key4hep" in getattr(repo.get_pkg_class(name), "tags", [])
-    )
+    names = sys.argv[1:] or sorted(set(repo.all_package_names()) - EXCLUDED)
     result = []
     for name in names:
         versions = new_versions(repo.get_pkg_class(name))
