@@ -13,6 +13,10 @@ class K4mljettagger(CMakePackage, Key4hepPackage):
 
     version("main", branch="main")
     version(
+        "0.1.4",
+        sha256="480885b3c74e6901adc3d83bf6500000377dc3613b4c7aa824a1fbf7c74afc21",
+    )
+    version(
         "0.1.3",
         sha256="9295b184555a3d80aa6f1d2be7f7ede06e7d0c21384e1c831ee7b96e3b8f9ce9",
         url="https://github.com/key4hep/k4MLJetTagger/archive/refs/tags/v00.01.03.tar.gz",
