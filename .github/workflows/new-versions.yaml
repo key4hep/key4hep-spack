@@ -95,6 +95,8 @@ jobs:
           author: ${{ steps.bot.outputs.user || 'github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>' }}
           committer: ${{ steps.bot.outputs.user || 'github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>' }}
           branch: new-versions/${{ matrix.package }}
+          # spack and spack-packages are cloned in the workspace by setup-spack
+          add-paths: packages/${{ matrix.package }}/package.py
           delete-branch: true
           commit-message: ${{ matrix.title }}
           title: ${{ matrix.title }}
