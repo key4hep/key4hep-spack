@@ -18,6 +18,14 @@ class Raida(CMakePackage, Ilcsoftpackage):
 
     version("master", branch="master")
     version(
+        "1.13",
+        sha256="5beccbda640f8d461d88be66e9ba118d0667b545d1aac0243292396ae967e8f5",
+    )
+    version(
+        "1.12.1",
+        sha256="78959a11b2c75d1e61dd1f3f3ee325d531ec9cffe21ed21ce3649849d9b4082a",
+    )
+    version(
         "1.12",
         sha256="9f2f0399f3be91aa010f061b72310accd9eccd74bb2cad889ef9a234f9ff6131",
     )
