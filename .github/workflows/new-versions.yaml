@@ -1,4 +1,4 @@
-# Look for new tags of the packages with the key4hep tag and open a pull request
+# Look for new tags of the packages in the k4 repository and open a pull request
 # for each package with the new versions. The pull requests are opened by the
 # GitHub App with the client ID in the KEY4HEP_BOT_CLIENT_ID variable and the
 # private key in the KEY4HEP_BOT_PRIVATE_KEY secret, so that CI runs on them.
