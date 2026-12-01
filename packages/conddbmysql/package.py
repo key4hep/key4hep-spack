@@ -18,6 +18,10 @@ class Conddbmysql(CMakePackage, Key4hepPackage):
 
     version("master", branch="master")
     version(
+        "0-10",
+        sha256="59ac7ce2f5e4e93d7098645d730d2e98d1c4becf6049cd14fcf8cd35064e53f5",
+    )
+    version(
         "0-9-7",
         sha256="7cbf9e06e2b3d131939ac0b66816814738e8c5021449f19921b4071c1979ef5a",
     )
