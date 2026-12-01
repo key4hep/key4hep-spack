@@ -14,6 +14,10 @@ class Fccanalyses(CMakePackage, Key4hepPackage):
     version("master", branch="master")
 
     version(
+        "0.14.0",
+        sha256="5e1e3a6f6305c693b8d750c641c1c2a270c4ab3975fb1766d3bd7974f92eaa5a",
+    )
+    version(
         "0.13.1",
         sha256="e8065c595c9f3a747eeeae40ecee5658b52e1be7b1fc0e834e7529065fb95fc1",
     )
