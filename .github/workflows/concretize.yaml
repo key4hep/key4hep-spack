@@ -1,6 +1,6 @@
-# Concretize the packages changed in a pull request and the key4hep-base and
-# key4hep-dev-external environments, using the Spack and spack-packages commits
-# in .latest-commit and .latest-packages-commit with .cherry-pick applied
+# Concretize the packages changed in a pull request and the key4hep-base
+# environment, using the Spack and spack-packages commits in .latest-commit and
+# .latest-packages-commit with .cherry-pick applied
 name: Concretize
 
 on:
@@ -63,11 +63,7 @@ jobs:
       fail-fast: false
       matrix:
         image: [alma9, ubuntu26]
-        environment: [key4hep-base, key4hep-dev-external]
-        # key4hep-dev-external is for the Ubuntu image in Docker/ubuntu24
-        exclude:
-          - image: alma9
-            environment: key4hep-dev-external
+        environment: [key4hep-base]
     runs-on: ubuntu-latest
     container:
       image: ghcr.io/key4hep/key4hep-images/${{ matrix.image }}

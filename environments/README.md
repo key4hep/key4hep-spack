@@ -36,12 +36,6 @@ are used for building the Key4hep stack on cvmfs.
 This is an experimental environment to build on MacOS. Builds of the Key4hep
 stack on MacOS are not guaranteed to build nor work.
 
-## key4hep-dev-external
-
-This is an environment to build the `key4hep-external-stack`, that contains many
-of the dependencies (like ROOT, Geant4, Gaudi, etc.) that are used to build the
-Key4hep stack and can be used for other projects.
-
 ## contrib-compilers
 
 This is an environment used to install compilers on CVMFS.
