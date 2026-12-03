@@ -2,7 +2,9 @@
 #
 # SPDX-License-Identifier: (Apache-2.0 OR MIT)
 
-from spack_repo.builtin.packages.madgraph5amc.package import Madgraph5amc as BuiltinMadgraph5amc
+from spack_repo.builtin.packages.madgraph5amc.package import (
+    Madgraph5amc as BuiltinMadgraph5amc,
+)
 
 from spack.package import *
 
