@@ -196,7 +196,7 @@ EOF
 cat ${_TAUOPT} >> ./pro.input
       else
          if test ! "x${_TAUDEC}" = "x0" ; then
-            _JAK2=$((${_TAUDEC}/1000))
+            _JAK2=$((${_TAUDEC}%1000))
             _JAK1=$(((${_TAUDEC}-${_JAK2})/1000))
          fi
       fi
