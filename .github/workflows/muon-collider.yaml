@@ -1,0 +1,48 @@
+# Concretize the Muon Collider stack from mucoll-spack with this version of
+# key4hep-spack. mucoll-spack builds on top of the main branch of key4hep-spack,
+# using .latest-commit, .latest-packages-commit and .cherry-pick. This runs the
+# concretize stage of their Docker/Dockerfile.base, which is what their CI uses
+name: Muon Collider
+
+on:
+  push:
+    branches:
+    - main
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  concretize-mucoll:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 #v7
+        with:
+          path: key4hep-spack
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 #v7
+        with:
+          repository: MuonColliderSoft/mucoll-spack
+          path: mucoll-spack
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 #v4.4.1
+      - name: Concretize
+        run: |
+          docker buildx build \
+            --target concretize \
+            --load \
+            --tag mucoll-concretize \
+            --file mucoll-spack/Docker/Dockerfile.base \
+            --build-arg GITHUB_REPOSITORY=MuonColliderSoft/mucoll-spack \
+            --build-arg MUCOLL_SHA=$(git -C mucoll-spack rev-parse HEAD) \
+            --build-arg KEY4HEP_SPACK_REPO=${{ github.event.pull_request.head.repo.full_name || github.repository }} \
+            --build-arg KEY4HEP_SPACK_SHA=${{ github.event.pull_request.head.sha || github.sha }} \
+            --build-arg SPACK_COMMIT=$(cat key4hep-spack/.latest-commit) \
+            --build-arg SPACK_PACKAGES_COMMIT=$(cat key4hep-spack/.latest-packages-commit) \
+            mucoll-spack/Docker
+      - name: Show the concretized specs
+        run: |
+          docker run --rm -e SPACK_COLOR=never mucoll-concretize \
+            /bin/bash -c '. ${HOME}/setup_env.sh > /dev/null 2>&1 && spack find -c'
