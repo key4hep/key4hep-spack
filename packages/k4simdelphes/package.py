@@ -18,6 +18,10 @@ class K4simdelphes(CMakePackage, Ilcsoftpackage):
 
     version("main", branch="main")
     version(
+        "00-10",
+        sha256="7cda24480c6576347ffe9560d969db7e9603cebbfc0f28ce79788851ade15714",
+    )
+    version(
         "00-09",
         sha256="a6d6df379a984c07426361604a30dc511e6354820f95b3bca46b72977a2fae70",
     )
