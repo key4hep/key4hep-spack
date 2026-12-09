@@ -151,6 +151,10 @@ k4_local_repo() {
                 ;;
             *)
                 if [ $positional_count -eq 0 ]; then
+                    if [[ $arg == -* ]]; then
+                        echo "Error: unknown option '$arg'"
+                        return 1
+                    fi
                     install=$arg
                     ((positional_count++))
                 fi
