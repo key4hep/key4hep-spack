@@ -170,6 +170,15 @@ k4_local_repo() {
     export PKG_CONFIG_PATH=$PWD/$install/lib/pkgconfig:$PKG_CONFIG_PATH
     export ROOT_INCLUDE_PATH=$PWD/$install/include:$ROOT_INCLUDE_PATH
     export GAUDI_PLUGIN_PATH=$PWD/$install/lib/gaudi-plugins:$PWD/$install/lib64/gaudi-plugins:$PWD/$install/lib:$PWD/$install/lib64:$GAUDI_PLUGIN_PATH
+    for var in $(env | sed -n 's/^\([A-Za-z0-9_]*\)=.*/\1/p' | grep -ix "${current_repo}_dir"); do
+        export ${var}=$PWD/$install
+        echo "Set ${var} to $PWD/$install"
+    done
+    if [ "$current_repo" = "dd4hep" ]; then
+        export DD4hepINSTALL=$PWD/$install
+        export DD4HEP=$PWD/$install/examples
+        echo "Set DD4hepINSTALL and DD4HEP to the local installation"
+    fi
     if [ "$current_repo" = "k4geo" ]; then
         export LCGEO=$PWD
         export K4GEO=$PWD
