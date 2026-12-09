@@ -113,7 +113,7 @@ class K4simdelphes(CMakePackage, Ilcsoftpackage):
     depends_on(
         "k4gen@0.1pre19:",
         when="@00-10: +integration_tests",
-        type=("build", "test", "run"),
+        type=("build", "run", "test"),
     )
 
     def cmake_args(self):
