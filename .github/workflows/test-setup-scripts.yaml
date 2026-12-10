@@ -27,8 +27,8 @@ jobs:
         include:
           - os: alma9
             image: ghcr.io/key4hep/key4hep-images/alma9-cvmfs
-          - os: ubuntu24
-            image: ghcr.io/key4hep/key4hep-images/ubuntu24-cvmfs
+          - os: alma10
+            image: ghcr.io/key4hep/key4hep-images/alma10-cvmfs
           - os: ubuntu26
             image: ghcr.io/key4hep/key4hep-images/ubuntu26-cvmfs
     runs-on: ubuntu-latest
@@ -51,7 +51,6 @@ jobs:
         run: source scripts/cvmfs/setup-nightlies.sh -d
 
       - name: Source LCG weekday setup scripts (opt)
-        if: matrix.os != 'ubuntu24'
         run: |
           for day in Mon Tue Wed Thu Fri Sat; do
             (
@@ -61,7 +60,6 @@ jobs:
           done
 
       - name: Source LCG weekday setup scripts (dbg)
-        if: matrix.os != 'ubuntu24'
         run: |
           for day in Mon Tue Wed Thu Fri Sat; do
             (
@@ -71,7 +69,6 @@ jobs:
           done
 
       - name: Reject Sunday LCG nightlies
-        if: matrix.os != 'ubuntu24'
         run: |
           if output=$(source scripts/cvmfs/setup-nightlies.sh -r Sun 2>&1); then
             echo "Expected the Sunday LCG setup to fail"
@@ -90,8 +87,6 @@ jobs:
         include:
           - os: alma9
             image: ghcr.io/key4hep/key4hep-images/alma9-cvmfs
-          - os: ubuntu24
-            image: ghcr.io/key4hep/key4hep-images/ubuntu24-cvmfs
     runs-on: ubuntu-latest
     container:
       image: ${{ matrix.image }}
