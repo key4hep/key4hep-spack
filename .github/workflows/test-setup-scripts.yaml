@@ -48,6 +48,7 @@ jobs:
         run: source scripts/cvmfs/setup-nightlies.sh
 
       - name: Source nightlies setup script (dbg)
+        if: matrix.os != 'alma10'
         run: source scripts/cvmfs/setup-nightlies.sh -d
 
       - name: Source LCG weekday setup scripts (opt)
@@ -60,6 +61,7 @@ jobs:
           done
 
       - name: Source LCG weekday setup scripts (dbg)
+        if: matrix.os != 'alma10'
         run: |
           for day in Mon Tue Wed Thu Fri Sat; do
             (
