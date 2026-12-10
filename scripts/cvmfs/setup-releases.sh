@@ -131,6 +131,8 @@ _replace_marlin_dll() {
 }
 
 k4_local_repo() {
+    local install positional_count i arg current_repo pyversion var
+    local custom_name=""
     install="install"
     positional_count=0
 
