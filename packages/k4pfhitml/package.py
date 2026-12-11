@@ -13,6 +13,10 @@ class K4pfhitml(CMakePackage, Key4hepPackage):
 
     version("main", branch="main")
     version(
+        "00-03",
+        sha256="9e93f537b35a26216fddd66d0ef76463d5939827dc06554b029a3fbb21041cf9",
+    )
+    version(
         "00-02",
         sha256="3429dc8d49a735aa56d3e4c9cbaed66a7f824b2f3e465fcf52084dc7d0c117d4",
     )
