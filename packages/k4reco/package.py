@@ -12,6 +12,10 @@ class K4reco(CMakePackage, Key4hepPackage):
     version("main", branch="main")
 
     version(
+        "0.6.0",
+        sha256="51e56a9cf3dfb1d40e7e08644322cc0ceceff7da2e824817c35316f835bfafcf",
+    )
+    version(
         "0.5.0",
         sha256="14d59a71c3d888a459ddce5049c5475495a5f86324c09c42f5d3db615f14591d",
     )
