@@ -21,6 +21,7 @@ import spack.version
 TAG_REGEX = re.compile(r"^[^0-9]*([0-9]+(?:[.-][0-9]+)+)$")
 MAX_VERSIONS = 3
 EXCLUDED = {
+    "cepcsw",
     "cluestering",
     "hep-flare",
     "larcontent",
