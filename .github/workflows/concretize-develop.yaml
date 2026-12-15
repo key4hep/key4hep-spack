@@ -32,6 +32,7 @@ jobs:
           buildcache: false
       - name: Apply .cherry-pick
         run: |
+          set -o pipefail
           git config --global user.name "github-actions"
           git config --global user.email "github-actions@github.com"
           cd spack-packages
@@ -61,10 +62,10 @@ jobs:
           buildcache: false
       - name: Concretize the EIC packages that use key4hep-spack
         run: |
-          # setup-spack disables the user scope, which has the eic-spack configuration
-          unset SPACK_DISABLE_LOCAL_CONFIG
           spack repo add key4hep-spack
           spack repo add eic-spack/spack_repo/eic
+          # Enable the user scope for the eic-spack configuration
+          unset SPACK_DISABLE_LOCAL_CONFIG
           spack compiler find
           # k4fwcore and k4actstracking in eic-spack derive from the ones in key4hep-spack
           status=0
