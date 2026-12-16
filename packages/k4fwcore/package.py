@@ -11,6 +11,9 @@ class K4fwcore(CMakePackage, Ilcsoftpackage):
 
     version("main", branch="main")
     version(
+        "1.9", sha256="c919e0ff18008ff177e0a60d6541e3f0569486013e0c2e9199de08b31c67cfee"
+    )
+    version(
         "1.8", sha256="247f3d49831a08f6f3d4515310678fde891560b09ee5ed0b9429aa6b67abc8d0"
     )
     version(
