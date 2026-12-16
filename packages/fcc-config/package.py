@@ -17,6 +17,10 @@ class FccConfig(CMakePackage):
 
     version("main", branch="main")
     version(
+        "0.5.0",
+        sha256="c212741317232394e1682fc06adf8c90a76677637fa8fa86277ca2d77fea8d42",
+    )
+    version(
         "0.4.0",
         sha256="d6cbfa1a3fde53eed357bc4752166762cefa1ea4d0d46f9ad6ae7e5a94a4ca88",
     )
