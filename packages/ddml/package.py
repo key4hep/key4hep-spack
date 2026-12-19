@@ -18,6 +18,10 @@ class Ddml(CMakePackage, Key4hepPackage):
 
     version("main", branch="main")
     version(
+        "00-04",
+        sha256="8ac9096726a3af5f1713ea481b6b69eca3aee993189c4f3ce150d072f3088517",
+    )
+    version(
         "00-03",
         sha256="f62027b1e4e7e9b259d46e4c37373fdd3634ebb16bf5be691af7c10e6f729c0d",
     )
