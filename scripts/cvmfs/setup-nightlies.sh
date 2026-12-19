@@ -4,17 +4,17 @@
 
 function usage() {
     echo "Usage: source /cvmfs/sw-nightlies.hsf.org/key4hep/setup.sh [--spack] [--lcg] [--latest-tags] [-c <compiler>] [-r <release>] [-d] [--list-releases [distribution]] [--list-packages [distribution]]"
-    echo "       Default setup: LCG on AlmaLinux 9/10 and Ubuntu 26; Spack on Ubuntu 24"
+    echo "       Default setup: LCG on AlmaLinux 9/10 and Ubuntu 26"
     echo "       -c <compiler> : select the compiler (for LCG on AlmaLinux 9/10: gcc16 only, the default)"
     echo "       -d           : setup the debug version of the software stack"
     echo "       --lcg        : source the LCG devkey-head view from CVMFS (the default on AlmaLinux 9/10 and Ubuntu 26; supports only -d, -r and -c on AlmaLinux 9/10)"
     echo "       --latest-tags: source the LCG devkey view with the latest tags instead of devkey-head (LCG only; supports the same platforms and options)"
-    echo "       --spack      : source the spack-based Key4hep nightly stack (the default on Ubuntu 24; required for the listing options on AlmaLinux 9; not available on AlmaLinux 10 or Ubuntu 26)"
+    echo "       --spack      : source the spack-based Key4hep nightly stack (required for the listing options on AlmaLinux 9; not available on AlmaLinux 10 or Ubuntu 26)"
     echo "       -r <release> : setup a specific release, if not specified the latest release will be used (also used for --list-packages)"
     echo "                      for --spack the release is a date (see --list-releases), for --lcg it is a day of the week (Mon, Tue, Wed, Thu, Fri, Sat) or latest; there are no Sunday builds"
     echo "       --help, -h   : print this help message"
-    echo "       --list-releases [distribution] : list available releases for the specified distribution (--spack only, almalinux, ubuntu). By default (no OS is specified) it will list the releases for the detected distribution (not supported for AlmaLinux 10 or Ubuntu 26)"
-    echo "       --list-packages [distribution] : list available packages and their versions for the specified distribution (--spack only, almalinux, ubuntu). By default (no OS is specified) it will list the packages for the detected distribution (not supported for AlmaLinux 10 or Ubuntu 26)"
+    echo "       --list-releases [distribution] : list available releases for the specified distribution (--spack only, almalinux). By default (no OS is specified) it will list the releases for the detected distribution (not supported for AlmaLinux 10 or Ubuntu 26)"
+    echo "       --list-packages [distribution] : list available packages and their versions for the specified distribution (--spack only, almalinux). By default (no OS is specified) it will list the packages for the detected distribution (not supported for AlmaLinux 10 or Ubuntu 26)"
     echo "       On AlmaLinux 9, use --spack --list-releases or --spack --list-packages to access the listings"
     echo "In addition, after sourcing, the command k4_local_repo can be used to add the current repository to the environment"
     echo "It will delete all the existing paths containing the repository name and add some predefined paths to the environment"
@@ -41,8 +41,6 @@ function list_releases() {
         if [ -z "$compiler" ]; then
             compiler="gcc14"
         fi
-    elif [ "$os" = "ubuntu" ] || [ "$os" = "ubuntu24" ]; then
-        name="ubuntu24"
     else
         echo "Unsupported OS, aborting..."
         usage
@@ -65,8 +63,6 @@ function list_packages() {
         if [ -z "$compiler" ]; then
             compiler="gcc14"
         fi
-    elif [ "$os" = "ubuntu" ] || [ "$os" = "ubuntu24" ]; then
-        name="ubuntu24"
     else
         echo "Unsupported OS, aborting..."
         usage
@@ -207,7 +203,6 @@ k4_local_repo() {
 build_type=opt
 lcg_setup=1
 lcg_view="devkey-head"
-setup_requested=0
 
 for ((i=1; i<=$#; i++)); do
     eval arg=\$$i
@@ -215,12 +210,10 @@ for ((i=1; i<=$#; i++)); do
     case $arg in
         --lcg)
             lcg_setup=1
-            setup_requested=1
             ;;
         --spack)
             echo "WARNING: Spack nightly builds are no longer built and the existing builds are outdated. The --spack option will soon fail."
             lcg_setup=0
-            setup_requested=1
             ;;
         --latest-tags)
             lcg_view="devkey"
@@ -243,20 +236,13 @@ elif [[ "$(grep -E '^ID=' /etc/os-release)" = 'ID="almalinux"' && "$(grep -E 'VE
      [[ "$(grep -E '^ID=' /etc/os-release)" = 'ID="rhel"' && "$(grep -E 'VERSION_ID' /etc/os-release)" = VERSION_ID=\"10* ]] ||
      [[ "$(grep -E '^ID=' /etc/os-release)" = 'ID="rocky"' && "$(grep -E 'VERSION_ID' /etc/os-release)" = VERSION_ID=\"10* ]]; then
     os="almalinux10"
-elif [[ "$(grep -E '^ID=' /etc/os-release)" = 'ID=ubuntu' && "$(grep -E 'VERSION_ID' /etc/os-release)" = 'VERSION_ID="24.04"' ]] ||
-     [[ "$(grep -E '^ID=' /etc/os-release)" = 'ID=pop' && "$(grep -E 'VERSION_ID' /etc/os-release)" = 'VERSION_ID="24.04"' ]]; then
-    os="ubuntu24"
 elif [[ "$(grep -E '^ID=' /etc/os-release)" = 'ID=ubuntu' && "$(grep -E 'VERSION_ID' /etc/os-release)" = 'VERSION_ID="26.04"' ]] ||
      [[ "$(grep -E '^ID=' /etc/os-release)" = 'ID=pop' && "$(grep -E 'VERSION_ID' /etc/os-release)" = 'VERSION_ID="26.04"' ]]; then
     os="ubuntu26"
 else
     echo "Unsupported OS or OS couldn't be correctly detected, aborting..."
-    echo "Supported OSes are: AlmaLinux/RockyLinux/RHEL 9/10, Ubuntu 24.04, and Ubuntu 26.04"
+    echo "Supported OSes are: AlmaLinux/RockyLinux/RHEL 9/10 and Ubuntu 26.04"
     return 1
-fi
-
-if [ $setup_requested -eq 0 ] && [ "$os" = "ubuntu24" ]; then
-    lcg_setup=0
 fi
 
 if [ $lcg_setup -eq 0 ] && [ "$lcg_view" = "devkey" ]; then
@@ -317,12 +303,6 @@ if [ $lcg_setup -eq 1 ]; then
                 ;;
         esac
     done
-
-    if [ "$os" != "almalinux9" ] && [ "$os" != "almalinux10" ] && [ "$os" != "ubuntu26" ]; then
-        echo "Unsupported OS for the ${lcg_view} setup, aborting..."
-        echo "Supported OSes are: AlmaLinux/RockyLinux/RHEL 9/10 and Ubuntu 26.04. Use --spack for Ubuntu 24.04."
-        return 1
-    fi
 
     if [ -n "${KEY4HEP_STACK:-}" ]; then
         echo "The Key4hep software stack is already set up, please start a new shell to avoid conflicts"
@@ -423,7 +403,7 @@ for ((i=1; i<=$#; i++)); do
             if [ -z "$argn" ]; then
                 list_releases $os
                 return 0
-            elif [ -n "$argn" ] && [[ "$argn" =~ ^(almalinux|ubuntu) ]]; then
+            elif [ -n "$argn" ] && [[ "$argn" =~ ^almalinux ]]; then
                 list_releases $argn
                 return 0
             else
@@ -436,7 +416,7 @@ for ((i=1; i<=$#; i++)); do
             if [ -z "$argn" ]; then
                 list_packages $os
                 return 0
-            elif [ -n "$argn" ] && [[ "$argn" =~ ^(almalinux|ubuntu) ]]; then
+            elif [ -n "$argn" ] && [[ "$argn" =~ ^almalinux ]]; then
                 list_packages $argn
                 return 0
             else
@@ -464,8 +444,6 @@ done
 if [ -z "${compiler:-}" ]; then
     if [ "$os" = "almalinux9" ]; then
         compiler="gcc14"
-    elif [ "$os" = "ubuntu24" ]; then
-        compiler="gcc13"
     fi
 fi
 
@@ -489,8 +467,6 @@ fi
 
 if [ "$os" = "almalinux9" ]; then
     echo "AlmaLinux/RockyLinux/RHEL 9 detected"
-elif [ "$os" = "ubuntu24" ]; then
-    echo "Ubuntu 24.04 detected"
 fi
 
 
