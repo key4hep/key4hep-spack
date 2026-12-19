@@ -139,16 +139,35 @@ _replace_marlin_dll() {
 }
 
 k4_local_repo() {
-    for arg in "$@"; do
+    local install positional_count i arg current_repo pyversion var
+    local custom_name=""
+    install="install"
+    positional_count=0
+
+    for ((i=1; i<=$#; i++)); do
+        eval arg=\$$i
         case $arg in
             -h|--help)
-                echo "Usage: k4_local_repo [install]"
-                echo "       install : the directory where the software is installed (default: ./install)"
-                echo "       -h      : print this help message"
+                echo "Usage: k4_local_repo [--name <NAME>] [-h] [install] "
+                echo "       --name <NAME> : the name of the repository to use in environment variables (default: inferred from directory name)"
+                echo "       -h            : print this help message"
+                echo "       install       : the directory where the software is installed (default: ./install)"
                 echo "Run the function from the directory where the repository is located."
                 return 0
                 ;;
+            --name)
+                ((i++))
+                eval custom_name=\$$i
+                ;;
             *)
+                if [ $positional_count -eq 0 ]; then
+                    if [[ $arg == -* ]]; then
+                        echo "Error: unknown option '$arg'"
+                        return 1
+                    fi
+                    install=$arg
+                    ((positional_count++))
+                fi
                 ;;
         esac
     done
@@ -159,12 +178,12 @@ k4_local_repo() {
         echo "The version in the stack will be always findable. It's possible that this causes issue, please report them"
     fi
 
-    if [ -n "$1" ]; then
-        install=$1
+    if [ -n "$custom_name" ]; then
+        current_repo="$custom_name"
     else
-        install=install
+    current_repo="$(basename "$PWD")"
     fi
-    current_repo=$(basename $PWD | tr '[:upper:]' '[:lower:]' | tr -d -)
+    current_repo=$(printf '%s' "$current_repo" | tr '[:upper:]' '[:lower:]' | tr -d '-')
     export PATH=$(echo $PATH | tr ":" "\n" | grep -Ev "/${current_repo}/" | tr "\n" ":")
     export ROOT_LIBRARY_PATH=$(echo $ROOT_LIBRARY_PATH | tr ":" "\n" | grep -Ev "/${current_repo}/" | tr "\n" ":")
     export LD_LIBRARY_PATH=$(echo $LD_LIBRARY_PATH | tr ":" "\n" | grep -Ev "/${current_repo}/" | tr "\n" ":")
