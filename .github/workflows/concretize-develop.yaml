@@ -25,7 +25,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 #v7
         with:
           path: key4hep-spack
-      - uses: spack/setup-spack@16b756799ede8b28951287f89bcd3fdb32ec1ca3 #v3.0.0
+      - uses: spack/setup-spack@e05bc5fa064a33c18d30e76b797adbb8e112baa0 #v4.0.0
         with:
           spack_ref: develop
           packages_ref: develop
@@ -55,7 +55,7 @@ jobs:
         with:
           repository: eic/eic-spack
           path: eic-spack
-      - uses: spack/setup-spack@16b756799ede8b28951287f89bcd3fdb32ec1ca3 #v3.0.0
+      - uses: spack/setup-spack@e05bc5fa064a33c18d30e76b797adbb8e112baa0 #v4.0.0
         with:
           spack_ref: develop
           packages_ref: develop
